@@ -38,13 +38,14 @@ const toggleTaskStatus = async (task: TaskType) => {
   }
 };
 
-const editTask = async (taskId: number, payload: { title: string; description: string }) => {
+const editTask = async (taskId: number, payload: { title: string; description: string; completed: boolean|undefined}) => {
   try {
     await updateTask(taskId, payload);
     const taskItem = tasks.value.find(t => t.id === taskId);
     if (taskItem) {
       taskItem.title = payload.title;
       taskItem.description = payload.description;
+      taskItem.completed = payload.completed;
     }
   } catch (error) {
     console.error('Erro ao editar tarefa:', error);

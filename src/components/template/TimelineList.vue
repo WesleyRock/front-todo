@@ -4,30 +4,12 @@
       :headers="headers"
       :items="taskStore.tasks"
       item-value="id"
-      show-select
     >
-      <template v-slot:header.data-table-select="{ allSelected, selectAll, someSelected }">
-        <v-checkbox-btn
-          :indeterminate="someSelected && !allSelected"
-          :model-value="allSelected"
-          color="primary"
-          @update:model-value="selectAll(!allSelected)"
-        />
-      </template>
-      <template v-slot:item.data-table-select="{ internalItem, isSelected, toggleSelect }">
-        <v-checkbox-btn
-          :model-value="isSelected(internalItem)"
-          color="primary"
-          @update:model-value="toggleSelect(internalItem)"
-        />
-      </template>
       <template v-slot:item.completed="{ item }">
         <v-chip
           :color="item.completed ? 'green' : 'red'"
           dark
           size="small"
-          @click="taskStore.toggleTaskStatus(item)"
-          style="cursor: pointer;"
           >
               {{ item.completed ? 'Concluído' : 'Pendente' }}
             </v-chip>
@@ -42,7 +24,7 @@
         close-on-content-click
       >
         <template #activator="{ props }">
-          <v-btn icon v-bind="props">
+          <v-btn elevation="0" icon v-bind="props">
             <v-icon>mdi-dots-vertical</v-icon>
           </v-btn>
         </template>
@@ -86,6 +68,13 @@
                 width="360"
               ></v-text-field>
             </div>
+              <v-switch
+                v-model="editedCompleted"
+                :label="editedCompleted ? 'Concluído': 'Pendente'"
+                color="green"
+                hide-details
+                inset
+              ></v-switch>
           </v-col>
         </v-row>
       </v-card-text>
@@ -111,6 +100,7 @@ const taskStore = useTaskStore();
 const editingTaskId = ref<number | null>(null)
 const editedName = ref('')
 const editedDescription = ref('')
+const editedCompleted = ref<boolean | undefined>(false)
 const editDialog = ref(false)
 const headers = [
   { title: 'ID', key: 'id' },
@@ -126,6 +116,7 @@ const openEditDialog = (task: TaskType) => {
   editingTaskId.value = task.id
   editedName.value = task.title
   editedDescription.value = task.description
+  editedCompleted.value = task.completed
   editDialog.value = true
 }
 
@@ -134,7 +125,8 @@ const handleEdit = async () => {
 
   await taskStore.editTask(editingTaskId.value, {
     title: editedName.value,
-    description: editedDescription.value
+    description: editedDescription.value,
+    completed: editedCompleted.value
   });
 
   editDialog.value = false;
